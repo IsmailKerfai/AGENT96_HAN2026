@@ -1,0 +1,55 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Virtual environments and local environment files
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+
+# Build and packaging output
+build/
+dist/
+*.egg-info/
+*.whl
+*.tar.gz
+
+# Local run output
+*.log
+logs/
+tmp/
+temp/
+results/
+plots/
+scratch/
+agent96_current_backup_*.py
+report/data/agent96_*.csv
+report/docs/agent96_submission_report.html
+report/docs/agent96_final_evaluation_*.md
+report/future/agent96_*_findings_*.md
+report/outputs/agent96_submission_description.txt
+
+# Submission archives generated locally
+*.zip
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+make_submission.bat
+make_submission.sh
