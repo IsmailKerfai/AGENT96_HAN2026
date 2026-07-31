@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agent96: A Utility-Safe Hybrid Negotiator for HAN 2026</title>
+<style>
+  @page { size: A4; margin: 2cm 2.2cm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11pt;
+    line-height: 1.45;
+    color: #111;
+    max-width: 18cm;
+    margin: 0 auto;
+    padding: 0 1cm;
+  }
+  h1 { font-size: 16pt; text-align: center; margin: 0.8cm 0 0.2cm; }
+  .authors { text-align: center; font-size: 11pt; margin-bottom: 0.15cm; }
+  .affiliation { text-align: center; font-size: 10pt; font-style: italic; margin-bottom: 0.5cm; color: #444; }
+  h2 { font-size: 13pt; margin: 0.5cm 0 0.2cm; border-bottom: 0.5pt solid #888; padding-bottom: 2pt; }
+  h3 { font-size: 11.5pt; margin: 0.35cm 0 0.15cm; }
+  p { margin-bottom: 0.25cm; text-align: justify; }
+  .abstract { margin: 0.3cm 1cm 0.5cm; font-size: 10.5pt; }
+  .abstract strong { font-size: 11pt; }
+  table { border-collapse: collapse; margin: 0.3cm auto; font-size: 10pt; }
+  th, td { border: 0.5pt solid #555; padding: 3pt 8pt; text-align: center; }
+  th { background: #e8e8e8; font-weight: bold; }
+  .caption { font-size: 9.5pt; text-align: center; margin: 0.1cm 0 0.3cm; font-style: italic; }
+  ol, ul { margin: 0.15cm 0 0.25cm 1cm; }
+  li { margin-bottom: 0.1cm; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: #f4f4f4; padding: 1pt 3pt; }
+  .eq { text-align: center; margin: 0.2cm 0; font-style: italic; }
+  .references { font-size: 9.5pt; }
+  .references p { margin-bottom: 0.12cm; text-align: left; padding-left: 1.2cm; text-indent: -1.2cm; }
+</style>
+</head>
+<body>
+
+<h1>Agent96: A Utility-Safe Hybrid Negotiator<br>for the HAN 2026 Competition</h1>
+<div class="authors">Team 406</div>
+<div class="affiliation">Human-Agent Negotiation League - ANAC 2026</div>
+
+<div class="abstract">
+<strong>Abstract.</strong>
+Agent96 is a hybrid negotiator for the HAN 2026 Human-Agent Negotiation league.
+Its main negotiation decisions are made by deterministic code: it enumerates valid outcomes, protects reservation value, models the opponent from observed offers, and selects offers using an adaptive concession strategy.
+The language-model layer is intentionally bounded. In the submitted configuration, Qwen 3 4B-Instruct is used only when interaction looks human-like, mainly for short natural-language messages and soft social hints; it is not trusted with final offer validity, acceptance, or utility arithmetic.
+This design lets Agent96 behave as a steady, utility-aware negotiator while still communicating in a cooperative human-facing style.
+</div>
+
+<h2>1. Competition Setting and Design Goal</h2>
+<p>
+HAN 2026 uses the alternating offers protocol with structured multi-issue offers and optional text communication. A successful agent must therefore solve two problems at the same time: it must make valid utility-safe bargaining decisions, and it must communicate those decisions in a way that is understandable to a human partner. Agent96 was designed around a simple rule: deterministic code negotiates, and the LLM communicates.
+</p>
+<p>
+This separation is important because the formal offer determines the final utility. A small local LLM can produce persuasive language, but it can also hallucinate package details, misread utility values, or suggest invalid outcomes. Agent96 avoids those risks by computing all binding decisions from the actual outcome space and utility function. The LLM can help phrase or interpret, but it cannot accept below the protected floor or invent an agreement.
+</p>
+
+<h2>2. Turn-Level Behavior</h2>
+<p>
+On every negotiation turn, Agent96 follows a fixed pipeline:
+</p>
+<ol>
+<li>Read the current structured offer and any attached text.</li>
+<li>Update the history of opponent offers and issue-value frequencies.</li>
+<li>Refresh an estimated opponent utility model for scoring and diagnostics.</li>
+<li>Optionally read human-like text as a social signal.</li>
+<li>Compute a target utility from time, reservation value, and opponent behavior.</li>
+<li>Accept only if the offer clears the current target, planned next offer, or late protected floor.</li>
+<li>Otherwise, score valid counteroffers and return the best utility-safe package.</li>
+<li>Attach a short safe message, either from templates or the cached LLM message bank.</li>
+</ol>
+<p>
+The agent can run without Ollama and still negotiates normally. If LLM calls fail or time out, it falls back to deterministic messages and keeps the same negotiation strategy.
+</p>
+
+<h2>3. Deterministic Negotiation Core</h2>
+<h3>3.1 Outcome Search and Utility Floors</h3>
+<p>
+Agent96 enumerates the complete discrete outcome space exposed by NegMAS, evaluates every outcome with its own utility function, and sorts outcomes from best to worst. This ranked list is the basis for opening offers, concessions, acceptance checks, and fallback behavior.
+</p>
+<p>
+The first safety rule is reservation protection: offers at or below reserved value are rejected. Above that, the agent compares incoming offers against a time-dependent target and against the utility of the counteroffer it was about to make. Near the deadline, it can accept offers above a protected floor to avoid unnecessary no-deals.
+</p>
+
+<h3>3.2 Adaptive Concession</h3>
+<p>
+The target utility follows a Boulware-style concession curve:
+</p>
+<div class="eq">target(t) = best - t<sup>e</sup> * (best - floor)</div>
+<p>
+where <em>t</em> is relative time, <em>best</em> is the best available utility, and <em>floor</em> is the current protected value above reservation. The exponent is adjusted from recent opponent behavior: if opponent offers improve for Agent96, it stays firmer; if offers stagnate or harden, it concedes faster. This creates a tough early style, a broader middle search, and a practical closing phase.
+</p>
+<table>
+<tr><th>Phase</th><th>Relative time</th><th>Main behavior</th></tr>
+<tr><td>Early</td><td>&lt; 0.62</td><td>High utility target, limited concession</td></tr>
+<tr><td>Mid</td><td>0.62-0.84</td><td>More opponent-aware candidate scoring</td></tr>
+<tr><td>Closing</td><td>0.84-0.96</td><td>Increase agreement pressure while protecting utility</td></tr>
+<tr><td>Panic</td><td>&ge; 0.96</td><td>Search for safe closing deals above reservation</td></tr>
+</table>
+<div class="caption">Table 1: Current phase schedule used by the submitted Agent96 class.</div>
+
+<h3>3.3 Offer Scoring</h3>
+<p>
+Counteroffers are selected from outcomes above the current target or floor. Candidate scoring combines normalized own utility, estimated opponent acceptability, similarity to recent opponent offers, domain-specific scoring, small offer variety, and preference-concealment signals:
+</p>
+<div class="eq">score(o) = w<sub>own</sub>U(o) + w<sub>opp</sub>A(o) + w<sub>fit</sub>F(o) + w<sub>dom</sub>D(o) + variety + concealment</div>
+<p>
+The weights shift as time advances. Early negotiation emphasizes own utility. Later phases give more weight to opponent acceptability and similarity to recent opponent offers so the agent can close agreements rather than repeatedly proposing unreachable packages.
+</p>
+
+<h2>4. Opponent Modeling</h2>
+<p>
+Agent96 builds a lightweight opponent model from observed offers. For each issue, it tracks how often the opponent proposes each value, with slight decay so recent offers matter more. Issues where the opponent is consistent have lower entropy and are treated as more important. Values repeatedly requested by the opponent, or numerically close to those values, receive higher estimated opponent utility.
+</p>
+<p>
+The resulting model is exposed as a <code>MappingUtilityFunction</code>. This helps the agent choose offers that are plausible for the other side and also aligns with HAN's interest in preference modeling. The model is intentionally simple and robust: it does not require training data, external services, or long histories.
+</p>
+
+<h2>5. Domain Awareness and Closing Rules</h2>
+<p>
+The agent uses general domain cues from issue names and value shapes. In trade-like domains, it scores quantity-price packages using own utility, opponent acceptability, and smoothness relative to recent offers. In allocation-like domains such as item division, it balances own utility with the opponent's repeated value preferences while trying not to reveal its full ranking too directly.
+</p>
+<p>
+Near the deadline, Agent96 also watches for repeated-anchor opponents that keep offering the same package. If the opponent appears to have a hard threshold and there is still a positive deal available, the agent searches for a high-anchor-fit package that remains above reservation. This is a narrow rescue mechanism for otherwise avoidable no-deals, not the main strategy.
+</p>
+
+<h2>6. Communication Layer</h2>
+<p>
+The submitted class defaults to <code>use_llm_text="auto"</code>, <code>use_llm_social="auto"</code>, and <code>use_llm_reasoning=False</code>. This means Agent96 does not rely on LLM decisions during ordinary bot negotiations. It uses LLM text only when the interaction looks human-like, or when human mode is explicitly enabled.
+</p>
+<p>
+Generated messages are intentionally short and generic. They refer to "this package", "movement", "balance", and "agreement" rather than exact issue values. This avoids a common failure mode in which an LLM claims a specific package change that the formal offer did not actually make. Messages are filtered to avoid revealing reserved value, utility, issue rankings, or other private preference information.
+</p>
+<p>
+For latency control, Agent96 caches message variants by intent and negotiation phase. If the LLM is unavailable, the agent marks it unavailable and uses deterministic fallback text. This keeps negotiation behavior stable in both local and server environments.
+</p>
+
+<h2>7. Evaluation Summary</h2>
+<p>
+Agent96 was evaluated locally against the provided non-LLM opponents, template-based negotiators, generated scenarios, and stochastic human-proxy opponents. The most important checks were agreement rate, normalized advantage, raw advantage, opponent-model share, step count, runtime, and LLM call count.
+</p>
+<table>
+<tr><th>Evaluation slice</th><th>Agreement</th><th>Mean normalized advantage</th><th>Notes</th></tr>
+<tr><td>TemplateBased + BOANeg, generated 20 seeds</td><td>1.0000</td><td>0.6753</td><td>No regression after final patch</td></tr>
+<tr><td>TemplateBased + BOANeg, static+generated 10 seeds</td><td>0.9167</td><td>0.5894</td><td>No regression after final patch</td></tr>
+<tr><td>Human proxies, static+generated 5 seeds</td><td>1.0000</td><td>0.7234</td><td>No regression after final patch</td></tr>
+<tr><td>Hard-threshold generated opponent, 20 seeds</td><td>0.8583</td><td>0.2380</td><td>Improved no-deal handling</td></tr>
+</table>
+<div class="caption">Table 2: Focused local validation results for the final submission agent.</div>
+<p>
+These local results are not official leaderboard guarantees, but they were useful for checking that final changes improved no-deal handling while preserving performance against stronger time-based, BOA, template, and human-proxy opponents.
+</p>
+
+<h2>8. Safety and Reliability</h2>
+<p>
+The final submission prioritizes reliability over clever but fragile reasoning. The model name is locked to <code>qwen3:4b-instruct</code> for competition compatibility. The stable class does not ask the LLM to select final offers. It can compile, instantiate, and negotiate without Ollama. Validation before submission included Python compilation, the focused unit test suite, a HAN CLI smoke test, and a clean extracted-zip import check.
+</p>
+
+<h2>9. Conclusion</h2>
+<p>
+Agent96 is a practical hybrid agent: deterministic where correctness matters, language-enabled where human interaction matters. It searches the complete outcome space, protects reservation value, adapts concession pressure over time, models the opponent from observed offers, and communicates with safe concise text. This architecture is intended to perform consistently across automated local opponents while remaining suitable for human-facing HAN negotiations.
+</p>
+
+<h2>References</h2>
+<div class="references">
+<p>[1] ANAC HAN 2026 competition page, Human-Agent Negotiation League, https://anac.cs.brown.edu/han.</p>
+<p>[2] HAN 2026 Call for Submissions, https://anac.cs.brown.edu/files/han/y2026/2026cfp.pdf.</p>
+<p>[3] HAN 2026 Tutorial and Official Template, https://anac.cs.brown.edu/files/han/y2026/template2026.pdf.</p>
+<p>[4] Mohammad, Y. NegMAS: A Platform for Automated Negotiation, https://github.com/yasserfarouk/negmas.</p>
+<p>[5] Faratin, P., Sierra, C., and Jennings, N. R. "Negotiation Decision Functions for Autonomous Agents." Robotics and Autonomous Systems, 1998.</p>
+<p>[6] Baarslag, T. et al. "The Significance of Bidding, Accepting and Opponent Modeling in Automated Negotiation." ECAI, 2012.</p>
+<p>[7] Mell, J., Gratch, J., Baarslag, T., Aydogan, R., and Jonker, C. "Results of the First Annual Human-Agent League of the Automated Negotiating Agents Competition." AAMAS, 2019.</p>
+</div>
+
+</body>
+</html>

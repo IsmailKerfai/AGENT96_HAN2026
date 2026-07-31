@@ -1,0 +1,292 @@
+{
+  "baseline": {
+    "phase_cutoffs": {
+      "early": 0.62,
+      "mid": 0.84,
+      "closing": 0.96
+    },
+    "base_exponents": {
+      "stubborn": 3.4,
+      "hard_competitor": 3.2,
+      "conceding": 3.8,
+      "cooperative": 2.9,
+      "random": 2.8,
+      "unknown": 3.1
+    },
+    "velocity": {
+      "positive_threshold": 0.02,
+      "positive_multiplier": 15.0,
+      "negative_threshold": -0.01,
+      "negative_multiplier": 10.0,
+      "min_exponent": 2.0,
+      "max_exponent": 4.5,
+      "closing_cap": 2.4,
+      "panic_cap": 1.7
+    },
+    "floor_margins": {
+      "early": {
+        "default": 0.76,
+        "conceding": 0.82
+      },
+      "mid": {
+        "default": 0.48,
+        "conceding": 0.58
+      },
+      "closing": {
+        "default": 0.36,
+        "stubborn": 0.28,
+        "hard_competitor": 0.28
+      },
+      "panic": {
+        "default": 0.14,
+        "stubborn": 0.08,
+        "hard_competitor": 0.08
+      }
+    },
+    "acceptance_tolerance": 0.008,
+    "score_weights": {
+      "early": {
+        "default": [
+          0.92,
+          0.05,
+          0.02,
+          0.03
+        ]
+      },
+      "mid": {
+        "default": [
+          0.72,
+          0.17,
+          0.07,
+          0.04
+        ],
+        "conceding": [
+          0.86,
+          0.08,
+          0.04,
+          0.03
+        ]
+      },
+      "closing": {
+        "default": [
+          0.5,
+          0.32,
+          0.11,
+          0.07
+        ],
+        "stubborn": [
+          0.4,
+          0.4,
+          0.13,
+          0.07
+        ],
+        "hard_competitor": [
+          0.4,
+          0.4,
+          0.13,
+          0.07
+        ],
+        "conceding": [
+          0.66,
+          0.2,
+          0.08,
+          0.06
+        ]
+      },
+      "panic": {
+        "default": [
+          0.34,
+          0.45,
+          0.14,
+          0.07
+        ],
+        "stubborn": [
+          0.22,
+          0.56,
+          0.15,
+          0.07
+        ],
+        "hard_competitor": [
+          0.22,
+          0.56,
+          0.15,
+          0.07
+        ]
+      }
+    },
+    "bonuses": {
+      "variety": 0.04,
+      "concealment": 0.03,
+      "equivalent_band": 0.025
+    },
+    "visible_movement": {
+      "disable_after": 0.82,
+      "early_utility_slack": 0.045,
+      "late_utility_slack": 0.07,
+      "early_score_slack": 0.045,
+      "late_score_slack": 0.07,
+      "min_distance": 0.2,
+      "top_k": 48
+    },
+    "pool_sizes": {
+      "early": 24,
+      "mid": 80,
+      "closing": 512,
+      "panic": 512
+    },
+    "classification": {
+      "cooperative_target_bonus": 0.04,
+      "stubborn_unique_ratio": 0.25,
+      "stubborn_improvement": 0.04,
+      "conceding_improvement": 0.12,
+      "random_unique_ratio": 0.75,
+      "random_spread": 0.35,
+      "hard_reserved_margin": 0.12
+    }
+  },
+  "tight_acceptance": {
+    "phase_cutoffs": {
+      "early": 0.62,
+      "mid": 0.84,
+      "closing": 0.96
+    },
+    "base_exponents": {
+      "stubborn": 3.4,
+      "hard_competitor": 3.2,
+      "conceding": 3.8,
+      "cooperative": 2.9,
+      "random": 2.8,
+      "unknown": 3.1
+    },
+    "velocity": {
+      "positive_threshold": 0.02,
+      "positive_multiplier": 15.0,
+      "negative_threshold": -0.01,
+      "negative_multiplier": 10.0,
+      "min_exponent": 2.0,
+      "max_exponent": 4.5,
+      "closing_cap": 2.4,
+      "panic_cap": 1.7
+    },
+    "floor_margins": {
+      "early": {
+        "default": 0.76,
+        "conceding": 0.82
+      },
+      "mid": {
+        "default": 0.48,
+        "conceding": 0.58
+      },
+      "closing": {
+        "default": 0.36,
+        "stubborn": 0.28,
+        "hard_competitor": 0.28
+      },
+      "panic": {
+        "default": 0.14,
+        "stubborn": 0.08,
+        "hard_competitor": 0.08
+      }
+    },
+    "acceptance_tolerance": 0.004,
+    "score_weights": {
+      "early": {
+        "default": [
+          0.92,
+          0.05,
+          0.02,
+          0.03
+        ]
+      },
+      "mid": {
+        "default": [
+          0.72,
+          0.17,
+          0.07,
+          0.04
+        ],
+        "conceding": [
+          0.86,
+          0.08,
+          0.04,
+          0.03
+        ]
+      },
+      "closing": {
+        "default": [
+          0.5,
+          0.32,
+          0.11,
+          0.07
+        ],
+        "stubborn": [
+          0.4,
+          0.4,
+          0.13,
+          0.07
+        ],
+        "hard_competitor": [
+          0.4,
+          0.4,
+          0.13,
+          0.07
+        ],
+        "conceding": [
+          0.66,
+          0.2,
+          0.08,
+          0.06
+        ]
+      },
+      "panic": {
+        "default": [
+          0.34,
+          0.45,
+          0.14,
+          0.07
+        ],
+        "stubborn": [
+          0.22,
+          0.56,
+          0.15,
+          0.07
+        ],
+        "hard_competitor": [
+          0.22,
+          0.56,
+          0.15,
+          0.07
+        ]
+      }
+    },
+    "bonuses": {
+      "variety": 0.04,
+      "concealment": 0.03,
+      "equivalent_band": 0.025
+    },
+    "visible_movement": {
+      "disable_after": 0.82,
+      "early_utility_slack": 0.045,
+      "late_utility_slack": 0.07,
+      "early_score_slack": 0.045,
+      "late_score_slack": 0.07,
+      "min_distance": 0.2,
+      "top_k": 48
+    },
+    "pool_sizes": {
+      "early": 24,
+      "mid": 80,
+      "closing": 512,
+      "panic": 512
+    },
+    "classification": {
+      "cooperative_target_bonus": 0.04,
+      "stubborn_unique_ratio": 0.25,
+      "stubborn_improvement": 0.04,
+      "conceding_improvement": 0.12,
+      "random_unique_ratio": 0.75,
+      "random_spread": 0.35,
+      "hard_reserved_margin": 0.12
+    }
+  }
+}
