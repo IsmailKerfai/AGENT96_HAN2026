@@ -34,10 +34,10 @@ plots/
 scratch/
 agent96_current_backup_*.py
 report/data/agent96_*.csv
-report/docs/agent96_submission_report.html
-report/docs/agent96_final_evaluation_*.md
-report/future/agent96_*_findings_*.md
+report/docs/
+report/future/
 report/outputs/agent96_submission_description.txt
+report/notebooks/
 
 # Submission archives generated locally
 *.zip
